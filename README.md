@@ -2,6 +2,10 @@
 
 Frontend web application for **MentorLagbe**, built with Next.js App Router, React 19, and TypeScript.
 
+**Live Demo:** [https://mentorlagbe-client-red.vercel.app/](https://mentorlagbe-client-red.vercel.app/)
+
+The live URL was reachable during documentation verification and returned HTTP 200. End-to-end account and payment access should still be verified against the deployed backend.
+
 Students and parents often rely on scattered social posts and informal messages to find tutors, making it hard to compare fees, modes, and weekly schedules. MentorLagbe centralizes discovery behind admin-reviewed listings, structured applications, saved shortlists, verified student reviews, and dedicated workspaces for Students, Tutors, and Administrators.
 
 ---
@@ -72,17 +76,29 @@ Students and parents often rely on scattered social posts and informal messages 
 
 ## Technology Stack
 
-| Category | Technology | Version | Purpose |
-| --- | --- | --- | --- |
-| Framework | `next` (App Router, Turbopack) | `16.5.1` | Routing, SSR/static generation & production bundling |
-| UI Library | `react` / `react-dom` | `19.3.1` | Component rendering and client interactivity |
-| Language | `typescript` | `^5.9.3` | Static typing across pages, API helpers & models |
-| Authentication | `better-auth` | `^1.7.30` | React session hook, sign-up/sign-in/out & JWT client plugin |
-| Animation | `framer-motion` | `^14.14.0` | Scroll reveals, hero stagger & reduced-motion config |
-| Icons | `lucide-react`, `react-icons` | `^1.90.0`, `^5.7.0` | UI iconography and social brand icons (`SiInstagram`, `SiX`, `FaLinkedin`) |
-| Theming | `next-themes` | `^0.4.4` | Persistent light/dark/system theme management |
-| Notifications | `sonner` | `^1.7.1` | Accessible toast feedback for mutations and errors |
-| Styling | Custom CSS (`src/app/globals.css`) | — | Semantic tokens, `Sora` display + `Plus Jakarta Sans` body |
+### Production Dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `next` `16.5.1` | App Router routing, React rendering, static/server pages, and Turbopack production builds |
+| `react` / `react-dom` `19.3.1` | Component rendering and client state/interactivity |
+| `typescript` `^5.9.3` | Static typing for routes, components, API helpers, and application models |
+| `better-auth` `^1.7.30` | Browser session management, email/password authentication, and JWT client support |
+| `framer-motion` `^14.14.0` | Scroll reveals and UI transitions with reduced-motion support |
+| `lucide-react` `^1.90.0` | Primary React icon set |
+| `react-icons` `^5.7.0` | Additional interface and social-brand icons |
+| `next-themes` `^0.4.4` | Persistent system, light, and dark theme selection |
+| `sonner` `^1.7.1` | Accessible success and error notifications |
+
+### Development Dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `@types/node` `^22.10.2` | Node.js and build tooling types |
+| `@types/react` `^19.3.3` | React component types |
+| `@types/react-dom` `^19.3.0` | React DOM types |
+
+No Tailwind CSS, Axios, React Hook Form, Zod, or Recharts package is declared or used as a project dependency.
 
 **Runtime requirement:** Node.js `>=20.19.0` (`package.json` `engines`).
 
@@ -163,7 +179,7 @@ client/
 ```bash
 git clone https://github.com/faiyaz-10/MentorLagbe-Client.git
 cd client
-npm install
+npm ci
 ```
 
 Create your local environment file:
