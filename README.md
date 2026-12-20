@@ -1,80 +1,131 @@
-# MentorLagbe — Client
+# MentorLagbe — Smart Tuition & Mentorship Platform (Client)
 
-**Smart Tuition & Mentorship Platform (Next.js App Router Frontend)**
+Frontend web application for **MentorLagbe**, built with Next.js App Router, React 19, and TypeScript.
 
-MentorLagbe connects students and parents with tutors through curated, admin-reviewed tuition listings, structured applications, saved shortlists, student reviews, and role-based dashboards. This repository contains the frontend web application built with Next.js App Router, React 19, and TypeScript.
+Students and parents often rely on scattered social posts and informal messages to find tutors, making it hard to compare fees, modes, and weekly schedules. MentorLagbe centralizes discovery behind admin-reviewed listings, structured applications, saved shortlists, verified student reviews, and dedicated workspaces for Students, Tutors, and Administrators.
 
-## Table of Contents
-
-- [Live Demo & Repositories](#live-demo--repositories)
-- [Key Features](#key-features)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Installation & Setup](#installation--setup)
-- [Environment Variables](#environment-variables)
-- [Running Locally](#running-locally)
-- [Authentication & User Roles](#authentication--user-roles)
-- [Payment Integration (Stripe)](#payment-integration-stripe)
-- [Image Upload (ImgBB)](#image-upload-imgbb)
-- [Available Scripts](#available-scripts)
-- [Deployment (Vercel)](#deployment-vercel)
-- [Troubleshooting](#troubleshooting)
+**Live Demo:** `YOUR_DEPLOYED_CLIENT_URL` · **Client Repo:** `https://github.com/faiyaz-10/MentorLagbe-Client.git` · **Backend Docs:** [../server/README.md](../server/README.md)
 
 ---
 
-## Live Demo & Repositories
+## Table of Contents
 
-- **Live Demo:** `YOUR_DEPLOYED_CLIENT_URL`
-- **Client Repository:** `https://github.com/faiyaz-10/MentorLagbe-Client.git`
-- **Server Repository:** `YOUR_SERVER_REPOSITORY_URL`
-
-## Screenshots
-
-No screenshot images are committed yet. Recommended captures under `../docs/screenshots/`: `landing-page.png`, `browse-tuitions.png`, `tuition-details.png`, `student-dashboard.png`, `tutor-dashboard.png`, `admin-dashboard.png`, and `pricing-page.png`.
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Application Routes](#application-routes)
+- [User Interface Highlights](#user-interface-highlights)
+- [Project Structure](#project-structure)
+- [Installation & Local Development](#installation--local-development)
+- [Environment Variables](#environment-variables)
+- [Authentication & API Communication](#authentication--api-communication)
+- [Deployment](#deployment)
+- [Related Documentation](#related-documentation)
 
 ---
 
 ## Key Features
 
-### Public Experience
+### Authentication & User Experience
 
-- **Landing page (`/`):** Hero search, live featured tuitions, How It Works, subject discovery, Why MentorLagbe highlights, pricing preview, platform stats, illustrative workflow cards, CTA panel, and footer.
-- **Browse Tuitions (`/tuitions`):** Debounced keyword search (title and subject), subject/class-level/mode filters, clear-all reset, result range display, and server-side pagination (`9` per page).
-- **Tuition Details (`/tuitions/[id]`):** Banner, fee/schedule/mode summary, sanitized public tutor profile, student apply modal, bookmark toggle, and verified reviews section with `1–5` star picker and `10–1000` character counter.
-- **How It Works & Pricing (`/how-it-works`, `/pricing`):** Role-specific platform walkthrough and Student/Tutor Free vs Pro subscription switcher.
+- **Email/password sign-up & sign-in:** BetterAuth integration at `/sign-up` (offers `Student` and `Tutor` only — never `Admin`) and `/sign-in` with inline validation, `maxLength` guards, password visibility toggles, and non-enumerating error handling.
+- **Role-based navigation & redirects:** Navbar profile menu and dashboard navigation adapt dynamically to the authenticated role; `/sign-in` validates `?redirect=` targets through `safeRedirectPath()` to block open redirects.
+- **Protected dashboard access:** `DashboardShell` redirects unauthenticated visitors to `/sign-in` and prevents cross-role route rendering while redirecting users to their own workspace.
+- **Shared profile management (`/dashboard/profile`):** Update name, phone, bio, and profile image (ImgBB file upload with live progress bar or HTTP/HTTPS URL fallback) with immediate BetterAuth session refresh.
 
-### Role-Based Dashboards
+### Student Experience
 
-| Workspace | Route | Key Capabilities |
-| --- | --- | --- |
-| **Student** | `/dashboard/student` | Overview stats (total, pending, accepted, rejected, plan), My Applications (cancel pending, jump to review on accepted), Saved Tuitions (`5` free / unlimited Pro), Profile settings |
-| **Tutor** | `/dashboard/tutor` | Overview stats, Post Tuition (`2` free / unlimited Pro, ImgBB upload), My Tuitions (edit, active/closed toggle, delete), Applicants queue (filter, accept/reject), Profile settings |
-| **Admin** | `/dashboard/admin` | Platform KPIs & verified Stripe revenue, User Management (search & role updates, self-change blocked), Tuition Moderation (approve/reject), Transactions (filter/sort + safe CSV export), Profile settings |
+- **Tuition discovery (`/tuitions`):** Debounced server-side search (title and subject), combinable subject, class-level, and Online/Offline filters, one-click filter reset, result range display, and numbered pagination (`9` listings per page).
+- **Listing details & ratings (`/tuitions/[id]`):** Full banner, fee/schedule/mode breakdown, sanitized public tutor profile, application modal, bookmark toggle, and student reviews section showing average rating, total count, and existing-review feedback.
+- **Applications & tracking (`/dashboard/student/my-applications`):** Submit applications with phone, preferred schedule, and note; cancel `pending` requests with confirmation; jump directly to `#reviews` once `accepted`.
+- **Saved tuition shortlist (`/dashboard/student/saved`):** Bookmark from landing cards, browse cards, or detail pages; Free accounts cap at `5` saved listings with an upgrade prompt, while Pro students save unlimited tuitions.
+- **Verified review submission:** Interactive `1–5` star picker and `10–1000`-character feedback form with live counter, shown only to students whose application is `accepted` and who have not reviewed yet.
+- **Student overview (`/dashboard/student`):** Live database counts for total, pending, accepted, and rejected applications plus current subscription plan.
 
-### Platform & UX Capabilities
+### Tutor Experience
 
-- **Authentication:** BetterAuth email/password sign-up (`Student` or `Tutor` only) and sign-in with inline validation, password visibility toggle, open-redirect protection, and persistent sessions.
-- **Stripe Pro Checkout (`/pricing`, `/payment/success`, `/payment/cancel`):** Student Pro (`$10/mo`) and Tutor Pro (`$15/mo`) hosted Checkout redirect, duplicate-click lock, server-verified receipt with polling, and safe cancellation page.
-- **Image Uploads:** Multipart upload to the backend ImgBB proxy with MIME/size validation (`JPG`, `PNG`, `WEBP`, `GIF`, max `8MB`), preview, live `XMLHttpRequest` progress bar, and optional URL fallback on profile settings.
-- **Theme, Motion & Resilience:** Persistent dark/light theme (`next-themes`, `system` default), route-level `loading.tsx` skeletons, custom `404` / error boundaries, Sonner toasts, and Framer Motion transitions respecting `prefers-reduced-motion`.
+- **Tuition creation (`/dashboard/tutor/post-tuition`):** Validated form covering title, subject, class level, mode, location, monthly fee (`৳500–৳500,000`), days per week, description, and required ImgBB banner upload (`JPG`, `PNG`, `WEBP`, `GIF`, max `8MB`).
+- **Subscription quota awareness:** Displays remaining Free posts (`2` max non-deleted listings across pending/approved/rejected/active/closed) and surfaces an upgrade prompt for Pro Tutor (`$15/mo`, unlimited listings).
+- **Portfolio CRUD (`/dashboard/tutor/my-tuitions`):** Edit listings via modal (resubmits for admin review), toggle `Active` / `Closed` visibility, and delete posts with confirmation dialogs.
+- **Applicant review (`/dashboard/tutor/applicants`):** Filter incoming applications by status (`all`, `pending`, `accepted`, `rejected`), see `PRO PRIORITY` flags, inspect student contact/schedule/note details, and accept or decline pending requests.
+- **Tutor overview (`/dashboard/tutor`):** Live stats for total posted listings, active & approved count, pending count, applicants received, and current plan.
+
+### Administrator Experience
+
+- **Platform overview (`/dashboard/admin`):** Live KPIs across total users, total tutors, pending/approved tuitions, verified paid Stripe revenue, recent members, and recent paid transactions.
+- **User management (`/dashboard/admin/users`):** Debounced member search and role selector (`student`, `tutor`, `admin`) with confirmation prompts for admin changes and self-role-change disabled.
+- **Tuition moderation (`/dashboard/admin/tuitions`):** Queue filter (`pending`, `approved`, `rejected`, `all`), listing inspection with active/closed badges, and one-click approve/reject controls.
+- **Transaction ledger (`/dashboard/admin/transactions`):** Search by user/email/ID, filter by role/status, sort by date or amount, view paid totals, and export formula-safe CSV files.
+
+### Payment & Subscription
+
+- **Transparent plan tiers (`/pricing`):** Student/Tutor switcher comparing Free (`$0`) vs Pro Student (`$10/mo`) and Pro Tutor (`$15/mo`), blocking wrong-role and admin checkout attempts client-side (and enforced server-side).
+- **Stripe-hosted Checkout:** Initiates server-generated sessions with loading state and duplicate-click protection; redirects to Stripe Checkout.
+- **Verified return pages (`/payment/success`, `/payment/cancel`):** Success page validates the session against `POST /api/payments/verify`, polls up to `5` times during delayed confirmation, renders a receipt (plan, USD amount, transaction ID, date), and refreshes session state; cancel page leaves the plan untouched.
+- **Plan status visibility:** Current plan (`Free` / `Pro`) displayed across sidebar profile badges, Student/Tutor overview cards, profile summary, and Post a Tuition quota banners.
+
+### Interface & Accessibility
+
+- **Responsive layouts:** Tuned from `320px` mobile to `1920px` desktop with `overflow-x: clip` (preserving sticky headers), mobile navigation drawer, collapsible desktop sidebar, and horizontal table containment inside `.dashboard-table-wrap`.
+- **Global dark/light theme:** `next-themes` (`attribute="class"`, `defaultTheme="system"`, `enableSystem`) with accessible toggles in both the public navbar and dashboard topbar.
+- **Loading, errors & feedback:** Route-level `loading.tsx` skeletons, custom `not-found.tsx`, `error.tsx`, `global-error.tsx`, and `dashboard/error.tsx`, inline validation messages, `aria-label` / `aria-current` / `aria-pressed` attributes, and Sonner toast notifications.
+- **Motion safety:** Framer Motion transitions wrapped in `<MotionConfig reducedMotion="user">` alongside CSS `@media (prefers-reduced-motion: reduce)` guards.
 
 ---
 
 ## Technology Stack
 
-| Category | Package / Tool | Version |
-| --- | --- | --- |
-| Framework | `next` (App Router, Turbopack) | `16.5.1` |
-| UI Runtime | `react` / `react-dom` | `19.3.1` |
-| Language | `typescript` | `^5.9.3` |
-| Auth Client | `better-auth` (`better-auth/react`, `jwtClient`, `inferAdditionalFields`) | `^1.7.30` |
-| Motion | `framer-motion` | `^14.14.0` |
-| Icons | `lucide-react`, `react-icons` | `^1.90.0`, `^5.7.0` |
-| Theme | `next-themes` | `^0.4.4` |
-| Notifications | `sonner` | `^1.7.1` |
-| Styling | Custom CSS design system (`src/app/globals.css`) with `Sora` & `Plus Jakarta Sans` | — |
+| Category | Technology | Version | Purpose |
+| --- | --- | --- | --- |
+| Framework | `next` (App Router, Turbopack) | `16.5.1` | Routing, SSR/static generation & production bundling |
+| UI Library | `react` / `react-dom` | `19.3.1` | Component rendering and client interactivity |
+| Language | `typescript` | `^5.9.3` | Static typing across pages, API helpers & models |
+| Authentication | `better-auth` | `^1.7.30` | React session hook, sign-up/sign-in/out & JWT client plugin |
+| Animation | `framer-motion` | `^14.14.0` | Scroll reveals, hero stagger & reduced-motion config |
+| Icons | `lucide-react`, `react-icons` | `^1.90.0`, `^5.7.0` | UI iconography and social brand icons (`SiInstagram`, `SiX`, `FaLinkedin`) |
+| Theming | `next-themes` | `^0.4.4` | Persistent light/dark/system theme management |
+| Notifications | `sonner` | `^1.7.1` | Accessible toast feedback for mutations and errors |
+| Styling | Custom CSS (`src/app/globals.css`) | — | Semantic tokens, `Sora` display + `Plus Jakarta Sans` body |
 
-**Node.js requirement:** `>=20.19.0` (see `package.json` `engines`).
+**Runtime requirement:** Node.js `>=20.19.0` (`package.json` `engines`).
+
+---
+
+## Application Routes
+
+| Route | Purpose | Access Level |
+| --- | --- | --- |
+| `/` | Landing page (hero search, featured tuitions, How It Works, subjects, Why MentorLagbe, pricing preview, stats, workflow highlights, CTA) | Public |
+| `/tuitions` | Server-side search, filters, and pagination for approved/active listings | Public |
+| `/tuitions/[id]` | Tuition details, public tutor profile, apply modal, bookmark & reviews | Public (apply/bookmark/review: Student) |
+| `/pricing` | Student & Tutor Free vs Pro comparison and Stripe Checkout trigger | Public (checkout: Student / Tutor) |
+| `/how-it-works` | Step-by-step learner and tutor guide | Public |
+| `/sign-in` | Email/password login with safe redirect support | Public |
+| `/sign-up` | Student or Tutor registration | Public |
+| `/payment/success` | Stripe Checkout verification, receipt, and delayed-webhook polling | Authenticated |
+| `/payment/cancel` | Cancelled Checkout notice with links back to pricing/home | Public |
+| `/dashboard` | Redirects authenticated users to their role dashboard | Authenticated |
+| `/dashboard/profile` | Profile editor, ImgBB avatar upload, role/plan summary | Authenticated |
+| `/dashboard/student` | Student overview KPIs, recent applications & plan card | Student |
+| `/dashboard/student/my-applications` | Application table, pending cancel, accepted review link | Student |
+| `/dashboard/student/saved` | Saved tuition shortlist with remove action | Student |
+| `/dashboard/student/saved-tuitions` | Alias route rendering the saved shortlist page | Student |
+| `/dashboard/tutor` | Tutor overview KPIs, latest listings & plan card | Tutor |
+| `/dashboard/tutor/post-tuition` | Validated tuition creation form & banner upload | Tutor |
+| `/dashboard/tutor/my-tuitions` | Edit, active/closed toggle, and delete own listings | Tutor |
+| `/dashboard/tutor/applicants` | Filter and accept/reject pending applicants | Tutor |
+| `/dashboard/admin` | Platform stats, recent members & verified paid revenue | Admin |
+| `/dashboard/admin/users` | Search members and update roles | Admin |
+| `/dashboard/admin/tuitions` | Moderation queue (approve/reject) | Admin |
+| `/dashboard/admin/transactions` | Verified Stripe payments, filters, sort & CSV export | Admin |
+
+---
+
+## User Interface Highlights
+
+- **Design system (`src/app/globals.css`):** Forest-green brand palette (`#073224`, `#0f7a57`, `#e3f5ec`, warm off-white `#f4f7f5`) paired with deep-forest dark mode (`#05130e`, `#0b1f17`). Typography uses `Sora` for headings/metrics and `Plus Jakarta Sans` for body copy.
+- **Reusable components (`src/components/`):** `Navbar`, `Footer`, `DashboardShell`, `Brand`, `SectionHeading`, `TuitionCard`, `TuitionForm`, `UploadField`, `StatCard`, `StatusBadge`, `EmptyState`, `Skeleton*` primitives, `ThemeProvider`, `ThemeToggle`, `Reveal`, `ScrollProgress`, and `SiteFrame`.
+- **Navigation & shell:** Floating glass public navbar with mobile drawer; SaaS dashboard layout featuring a collapsible desktop sidebar, mobile slide-over drawer, role/plan profile badges, and topbar quick profile link.
+- **State & data flow:** BetterAuth `useSession()` manages authentication state; pages fetch live data through `apiFetch()` / `publicFetch()` (`cache: "no-store"`) with local React state, skeleton placeholders, and Sonner error/success notifications.
 
 ---
 
@@ -91,69 +142,25 @@ client/
     ├── app/
     │   ├── globals.css
     │   ├── layout.tsx
-    │   ├── loading.tsx
-    │   ├── error.tsx
-    │   ├── global-error.tsx
-    │   ├── not-found.tsx
-    │   ├── page.tsx                              # Landing page
+    │   ├── loading.tsx / error.tsx / global-error.tsx / not-found.tsx
+    │   ├── page.tsx
     │   ├── how-it-works/
     │   ├── pricing/
     │   ├── sign-in/
     │   ├── sign-up/
-    │   ├── payment/
-    │   │   ├── success/
-    │   │   └── cancel/
-    │   ├── tuitions/
-    │   │   ├── page.tsx                          # Browse, search, filter & paginate
-    │   │   └── [id]/page.tsx                     # Details, apply, bookmark & reviews
-    │   └── dashboard/
-    │       ├── layout.tsx
-    │       ├── page.tsx                          # Role redirect
-    │       ├── loading.tsx
-    │       ├── error.tsx
-    │       ├── profile/
-    │       ├── student/
-    │       │   ├── page.tsx
-    │       │   ├── my-applications/
-    │       │   ├── saved/
-    │       │   └── saved-tuitions/
-    │       ├── tutor/
-    │       │   ├── page.tsx
-    │       │   ├── post-tuition/
-    │       │   ├── my-tuitions/
-    │       │   └── applicants/
-    │       └── admin/
-    │           ├── page.tsx
-    │           ├── users/
-    │           ├── tuitions/
-    │           └── transactions/
-    ├── components/
-    │   ├── brand.tsx
-    │   ├── dashboard-shell.tsx
-    │   ├── empty-state.tsx
-    │   ├── footer.tsx
-    │   ├── navbar.tsx
-    │   ├── reveal.tsx
-    │   ├── scroll-progress.tsx
-    │   ├── section-heading.tsx
-    │   ├── site-frame.tsx
-    │   ├── skeleton.tsx
-    │   ├── stat-card.tsx
-    │   ├── status-badge.tsx
-    │   ├── theme-provider.tsx
-    │   ├── theme-toggle.tsx
-    │   ├── tuition-card.tsx
-    │   ├── tuition-form.tsx
-    │   └── upload-field.tsx
+    │   ├── payment/              # success/, cancel/, loading.tsx
+    │   ├── tuitions/             # page.tsx, [id]/page.tsx, loading.tsx
+    │   └── dashboard/            # layout, profile, student/, tutor/, admin/
+    ├── components/               # Shared UI, shell, cards, forms, skeletons, theme
     └── lib/
-        ├── api.ts                                # Authenticated API client & helpers
-        ├── auth-client.ts                        # BetterAuth React client
-        └── types.ts                              # Shared TypeScript types
+        ├── api.ts                # Authenticated API wrapper & formatters
+        ├── auth-client.ts        # BetterAuth React client + jwtClient
+        └── types.ts              # Shared TypeScript interfaces
 ```
 
 ---
 
-## Installation & Setup
+## Installation & Local Development
 
 ```bash
 git clone https://github.com/faiyaz-10/MentorLagbe-Client.git
@@ -161,7 +168,7 @@ cd client
 npm install
 ```
 
-Copy the environment template:
+Create your local environment file:
 
 ```bash
 # macOS / Linux
@@ -171,120 +178,62 @@ cp .env.example .env.local
 Copy-Item .env.example .env.local
 ```
 
+Start the MentorLagbe backend on `http://localhost:5000`, then run:
+
+```bash
+npm run dev       # Development server at http://localhost:3000
+npm run typecheck # TypeScript check (tsc --noEmit)
+npm run build     # Optimized production build
+npm run start     # Serve production build
+```
+
 ---
 
 ## Environment Variables
 
-Configure these variables in `client/.env.local` (never commit `.env.local`):
+| Variable | Purpose | Visibility | Required |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Express backend base URL (without trailing `/api`) | Public (browser) | Yes |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | BetterAuth backend base URL (falls back to `NEXT_PUBLIC_API_URL`) | Public (browser) | Yes |
+| `NEXT_PUBLIC_SITE_URL` | Public origin of the Next.js frontend (metadata base) | Public (browser) | Yes |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Optional Stripe publishable key (`pk_test_` / `pk_live_`); hosted Checkout does not require it | Public (browser) | No |
+
+Safe `.env.example` template:
 
 ```env
 # Public browser configuration (safe to expose — never put secrets here).
 NEXT_PUBLIC_API_URL=http://localhost:5000
 NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:5000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-
 # Optional: only needed if you add Stripe Elements / client-side Stripe.js.
-# Hosted Stripe Checkout only requires STRIPE_SECRET_KEY on the backend.
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
 ```
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes | Base URL of the Express backend API (without trailing `/api`). |
-| `NEXT_PUBLIC_BETTER_AUTH_URL` | Yes | Base URL of the backend BetterAuth server (falls back to `NEXT_PUBLIC_API_URL`). |
-| `NEXT_PUBLIC_SITE_URL` | Yes | Public origin of this Next.js app (used for metadata). |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | No | Optional Stripe publishable key (`pk_test_` / `pk_live_`). Hosted Checkout works without it. |
-
-**Security rule:** Every variable starting with `NEXT_PUBLIC_` is bundled into client-side JavaScript. Never place `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MONGODB_URI`, `BETTER_AUTH_SECRET`, or `IMGBB_API_KEY` in `client/.env.local`.
+Never place server secrets (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MONGODB_URI`, `BETTER_AUTH_SECRET`, `IMGBB_API_KEY`) in any `NEXT_PUBLIC_*` variable.
 
 ---
 
-## Running Locally
+## Authentication & API Communication
 
-1. Start MongoDB (local or Atlas) and start the MentorLagbe backend server on `http://localhost:5000`.
-2. Ensure `client/.env.local` points to `http://localhost:5000`.
-3. Run the Next.js development server:
-
-```bash
-npm run dev
-```
-
-4. Open `http://localhost:3000` in your browser.
+- `src/lib/auth-client.ts` configures `createAuthClient` with `credentials: "include"`, `jwtClient()`, and `inferAdditionalFields()` (`role`, `phone`, `bio`, `image`, plus read-only `plan` and `savedTuitionIds`).
+- `apiFetch()` in `src/lib/api.ts` requests a short-lived signed `EdDSA` JWT via `authClient.token()` before each protected request and attaches `Authorization: Bearer <token>` (tokens are never persisted to `localStorage` or `sessionStorage`).
+- Public endpoints use `publicFetch()` or `apiFetch(..., { auth: false })`.
+- `UploadField` sends multipart uploads via `XMLHttpRequest` directly to `POST /api/uploads/image` with the Bearer JWT so upload progress renders live while `IMGBB_API_KEY` remains server-only.
 
 ---
 
-## Authentication & User Roles
+## Deployment
 
-Authentication is powered by BetterAuth (`src/lib/auth-client.ts`):
+Compatible with **Vercel** (Next.js App Router):
 
-- **Session cookies** (`credentials: "include"`) persist sign-in across reloads.
-- **Bearer JWTs** are requested on demand via `authClient.token()` inside `src/lib/api.ts` and sent in `Authorization: Bearer <token>` on protected Express API calls — tokens are not stored in `localStorage` or `sessionStorage`.
-- **Sign-up (`/sign-up`):** Users choose **Student** or **Tutor** (`Admin` is never publicly selectable). New accounts start on the `free` plan.
-- **Sign-in (`/sign-in`):** Redirects each user to their role dashboard (`/dashboard/student`, `/dashboard/tutor`, or `/dashboard/admin`), or a safe relative `?redirect=` path validated by `safeRedirectPath()`.
-- **Role protection:** `DashboardShell` redirects unauthenticated users to `/sign-in` and redirects wrong-role visitors to their own workspace. All authorization is also strictly enforced by the backend API.
-
----
-
-## Payment Integration (Stripe)
-
-The pricing page (`/pricing`) uses **Stripe-hosted Checkout**:
-
-1. The authenticated user selects their role tab and clicks **Upgrade to Pro**.
-2. The client calls `POST /api/payments/checkout` with `{ targetRole }`. The backend determines the exact price (`$10` USD Student / `$15` USD Tutor) solely from the user's server-side role.
-3. The browser redirects to the returned Stripe Checkout URL.
-4. On return to `/payment/success?session_id=...`, the page calls `POST /api/payments/verify`, polls up to 5 times if Stripe confirmation is still settling, displays the verified receipt, and refreshes the BetterAuth session.
-5. On cancellation (`/payment/cancel`), the account remains unchanged.
-
-No client-side code can grant Pro access on its own.
+1. Import the `client` repository into Vercel (build command: `npm run build`).
+2. Set `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, and `NEXT_PUBLIC_SITE_URL` to your HTTPS production origins.
+3. Add the exact Vercel URL to `FRONTEND_URL` on the Express backend so CORS and cross-origin `SameSite=None; Secure` cookies work properly.
+4. Keep all private keys strictly on the backend host.
 
 ---
 
-## Image Upload (ImgBB)
+## Related Documentation
 
-`src/components/upload-field.tsx` handles image uploads for `/dashboard/profile` and `/dashboard/tutor/post-tuition`:
-
-- Validates MIME type (`JPG`, `PNG`, `WEBP`, `GIF`) and max file size (`8MB`) before upload.
-- Posts `multipart/form-data` (field name `image`) via `XMLHttpRequest` to `POST /api/uploads/image` with live progress tracking.
-- The ImgBB API key stays exclusively on the backend (`IMGBB_API_KEY`).
-- `/dashboard/profile` additionally allows pasting a valid HTTP/HTTPS image URL if `IMGBB_API_KEY` is not yet configured.
-
----
-
-## State Management & Component Architecture
-
-- **Auth & session state:** Managed by BetterAuth's `authClient.useSession()` hook (no separate Redux/Zustand store or duplicated auth context).
-- **Server data:** Fetched per page via `apiFetch()` / `publicFetch()` in `src/lib/api.ts` with `cache: "no-store"`, local React state (`useState`/`useEffect`), skeleton loaders, and Sonner error/success notifications.
-- **Shared primitives:** Reusable components under `src/components/` (`Navbar`, `Footer`, `DashboardShell`, `TuitionCard`, `TuitionForm`, `UploadField`, `StatCard`, `StatusBadge`, `EmptyState`, `Skeleton*`, `ThemeToggle`, `Reveal`, `ScrollProgress`).
-- **Theme state:** Managed globally via `next-themes` (`attribute="class"`, `defaultTheme="system"`, `enableSystem`).
-
-## Available Scripts
-
-| Script | Command | Description |
-| --- | --- | --- |
-| `dev` | `npm run dev` | Start Next.js development server. |
-| `build` | `npm run build` | Create an optimized production build. |
-| `start` | `npm run start` | Serve the production build. |
-| `typecheck` | `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`). |
-
----
-
-## Deployment (Vercel)
-
-1. Import the `client` repository into Vercel.
-2. Leave the framework preset as **Next.js** (build command: `npm run build`).
-3. Configure **Environment Variables** in Vercel:
-   - `NEXT_PUBLIC_API_URL` = `https://your-backend-domain.com`
-   - `NEXT_PUBLIC_BETTER_AUTH_URL` = `https://your-backend-domain.com`
-   - `NEXT_PUBLIC_SITE_URL` = `https://your-frontend-domain.vercel.app`
-4. Add your exact Vercel URL (`https://your-frontend-domain.vercel.app`) to `FRONTEND_URL` on the backend so CORS and BetterAuth `trustedOrigins` allow requests and cross-origin cookies (`SameSite=None; Secure`).
-5. Never add `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MONGODB_URI`, `BETTER_AUTH_SECRET`, or `IMGBB_API_KEY` to Vercel frontend env vars.
-
----
-
-## Troubleshooting
-
-- **API calls fail / CORS error:** Confirm the backend is running, `NEXT_PUBLIC_API_URL` matches the backend origin, and the frontend origin is included in backend `FRONTEND_URL` (comma-separated if multiple).
-- **"Your session is not ready or has expired":** Ensure `NEXT_PUBLIC_BETTER_AUTH_URL` matches `BETTER_AUTH_URL` on the server, and in production verify both origins use HTTPS so `SameSite=None; Secure` cookies are sent.
-- **Image upload fails with `503`:** Set `IMGBB_API_KEY` in the **backend** `server/.env` and restart the server.
-- **Checkout fails with `503`:** Set `STRIPE_SECRET_KEY` in the **backend** `server/.env` and restart the server.
-- **Build or TypeScript check fails:** Run `npm run typecheck` and `npm run build` after `npm install` to check for missing packages or mismatched types.
+- Backend architecture, MongoDB collections, security model, seeding, and full API reference: **[../server/README.md](../server/README.md)**
+- Full-stack overview, Mermaid system architecture, and author details: **[../README.md](../README.md)**
