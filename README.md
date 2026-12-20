@@ -4,8 +4,6 @@ Frontend web application for **MentorLagbe**, built with Next.js App Router, Rea
 
 Students and parents often rely on scattered social posts and informal messages to find tutors, making it hard to compare fees, modes, and weekly schedules. MentorLagbe centralizes discovery behind admin-reviewed listings, structured applications, saved shortlists, verified student reviews, and dedicated workspaces for Students, Tutors, and Administrators.
 
-**Live Demo:** `YOUR_DEPLOYED_CLIENT_URL` · **Client Repo:** [github.com/faiyaz-10/MentorLagbe-Client](https://github.com/faiyaz-10/MentorLagbe-Client.git) · **Server Repo:** [github.com/faiyaz-10/MentorLagbe-Server](https://github.com/faiyaz-10/MentorLagbe-Server.git) · **Backend Docs:** [../server/README.md](../server/README.md)
-
 ---
 
 ## Table of Contents
