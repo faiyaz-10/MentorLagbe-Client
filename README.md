@@ -230,8 +230,3 @@ Compatible with **Vercel** (Next.js App Router):
 4. Keep all private keys strictly on the backend host.
 
 ---
-
-## Related Documentation
-
-- Backend architecture, MongoDB collections, security model, seeding, and full API reference: **[../server/README.md](../server/README.md)**
-- Full-stack overview, Mermaid system architecture, and author details: **[../README.md](../README.md)**
