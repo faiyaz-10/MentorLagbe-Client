@@ -36,17 +36,27 @@ No screenshot images are committed yet. Recommended captures under `../docs/scre
 
 ## Key Features
 
-- **Public pages:** Responsive landing page (hero search, featured live tuitions, How It Works, subject tiles, Why MentorLagbe section, pricing preview, platform highlights, illustrative workflow section, CTA panel, and footer), Browse Tuitions, Tuition Details, How It Works, and Pricing pages.
-- **Server-side search, filtering & pagination (`/tuitions`):** Debounced keyword search (title and subject), subject, class level, and Online/Offline mode filters, clear-all-filters reset, result range display, and numbered server-side pagination (`9` items per page).
-- **Tuition details (`/tuitions/[id]`):** Listing banner, fee/schedule/mode breakdown, tutor profile summary (public fields only), application modal for students, bookmark toggle, and student reviews & ratings section with interactive 1–5 star picker and character counter (`10–1000` characters).
-- **Role-based authentication:** BetterAuth email/password sign-up (`Student` or `Tutor` only — never `Admin`) and sign-in with inline validation, password visibility toggle, open-redirect protection, and persistent sessions.
-- **Student dashboard (`/dashboard/student`):** Overview stats (total, pending, accepted, rejected applications, and current plan), My Applications (with pending cancellation and **Review** link for accepted applications), Saved Tuitions (free limit: `5`, Pro: unlimited), and Profile settings.
-- **Tutor dashboard (`/dashboard/tutor`):** Overview stats, Post a Tuition form (validated, ImgBB upload with progress bar; free limit: `2` listings, Pro: unlimited), My Tuitions (edit, active/closed toggle, delete), Applicants management (filter, accept/reject pending applications), and Profile settings.
-- **Admin dashboard (`/dashboard/admin`):** Platform-wide stats (users, tutors, pending/approved tuitions, verified Stripe revenue), User Management (search and role changes with self-change disabled), Tuition Moderation (filter queue, approve/reject listings), Transactions (search/filter/sort + safe CSV export), and Profile settings.
-- **Stripe Pro subscription UI (`/pricing`, `/payment/success`, `/payment/cancel`):** Student Pro (`$10/mo`) and Tutor Pro (`$15/mo`) hosted Checkout redirect, duplicate-click prevention, server-verified success receipt with automatic polling while Stripe confirms, and clean cancellation page.
-- **Global dark/light theme:** `next-themes` with `system` default, persistent toggle in both the public navbar and dashboard topbar.
-- **Image upload:** Multipart file upload via backend ImgBB proxy with MIME/size validation (`JPG`, `PNG`, `WEBP`, `GIF`, max `8MB`), preview, live `XMLHttpRequest` progress bar, and optional URL fallback on profile settings.
-- **Loading, errors & notifications:** Route-level `loading.tsx` skeletons, custom `not-found.tsx`, `error.tsx`, `global-error.tsx`, `dashboard/error.tsx`, Sonner toast notifications, and Framer Motion transitions respecting `prefers-reduced-motion`.
+### Public Experience
+
+- **Landing page (`/`):** Hero search, live featured tuitions, How It Works, subject discovery, Why MentorLagbe highlights, pricing preview, platform stats, illustrative workflow cards, CTA panel, and footer.
+- **Browse Tuitions (`/tuitions`):** Debounced keyword search (title and subject), subject/class-level/mode filters, clear-all reset, result range display, and server-side pagination (`9` per page).
+- **Tuition Details (`/tuitions/[id]`):** Banner, fee/schedule/mode summary, sanitized public tutor profile, student apply modal, bookmark toggle, and verified reviews section with `1–5` star picker and `10–1000` character counter.
+- **How It Works & Pricing (`/how-it-works`, `/pricing`):** Role-specific platform walkthrough and Student/Tutor Free vs Pro subscription switcher.
+
+### Role-Based Dashboards
+
+| Workspace | Route | Key Capabilities |
+| --- | --- | --- |
+| **Student** | `/dashboard/student` | Overview stats (total, pending, accepted, rejected, plan), My Applications (cancel pending, jump to review on accepted), Saved Tuitions (`5` free / unlimited Pro), Profile settings |
+| **Tutor** | `/dashboard/tutor` | Overview stats, Post Tuition (`2` free / unlimited Pro, ImgBB upload), My Tuitions (edit, active/closed toggle, delete), Applicants queue (filter, accept/reject), Profile settings |
+| **Admin** | `/dashboard/admin` | Platform KPIs & verified Stripe revenue, User Management (search & role updates, self-change blocked), Tuition Moderation (approve/reject), Transactions (filter/sort + safe CSV export), Profile settings |
+
+### Platform & UX Capabilities
+
+- **Authentication:** BetterAuth email/password sign-up (`Student` or `Tutor` only) and sign-in with inline validation, password visibility toggle, open-redirect protection, and persistent sessions.
+- **Stripe Pro Checkout (`/pricing`, `/payment/success`, `/payment/cancel`):** Student Pro (`$10/mo`) and Tutor Pro (`$15/mo`) hosted Checkout redirect, duplicate-click lock, server-verified receipt with polling, and safe cancellation page.
+- **Image Uploads:** Multipart upload to the backend ImgBB proxy with MIME/size validation (`JPG`, `PNG`, `WEBP`, `GIF`, max `8MB`), preview, live `XMLHttpRequest` progress bar, and optional URL fallback on profile settings.
+- **Theme, Motion & Resilience:** Persistent dark/light theme (`next-themes`, `system` default), route-level `loading.tsx` skeletons, custom `404` / error boundaries, Sonner toasts, and Framer Motion transitions respecting `prefers-reduced-motion`.
 
 ---
 
