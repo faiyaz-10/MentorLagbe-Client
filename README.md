@@ -28,6 +28,10 @@ MentorLagbe connects students and parents with tutors through curated, admin-rev
 - **Client Repository:** `https://github.com/faiyaz-10/MentorLagbe-Client.git`
 - **Server Repository:** `YOUR_SERVER_REPOSITORY_URL`
 
+## Screenshots
+
+No screenshot images are committed yet. Recommended captures under `../docs/screenshots/`: `landing-page.png`, `browse-tuitions.png`, `tuition-details.png`, `student-dashboard.png`, `tutor-dashboard.png`, `admin-dashboard.png`, and `pricing-page.png`.
+
 ---
 
 ## Key Features
@@ -235,6 +239,13 @@ No client-side code can grant Pro access on its own.
 - `/dashboard/profile` additionally allows pasting a valid HTTP/HTTPS image URL if `IMGBB_API_KEY` is not yet configured.
 
 ---
+
+## State Management & Component Architecture
+
+- **Auth & session state:** Managed by BetterAuth's `authClient.useSession()` hook (no separate Redux/Zustand store or duplicated auth context).
+- **Server data:** Fetched per page via `apiFetch()` / `publicFetch()` in `src/lib/api.ts` with `cache: "no-store"`, local React state (`useState`/`useEffect`), skeleton loaders, and Sonner error/success notifications.
+- **Shared primitives:** Reusable components under `src/components/` (`Navbar`, `Footer`, `DashboardShell`, `TuitionCard`, `TuitionForm`, `UploadField`, `StatCard`, `StatusBadge`, `EmptyState`, `Skeleton*`, `ThemeToggle`, `Reveal`, `ScrollProgress`).
+- **Theme state:** Managed globally via `next-themes` (`attribute="class"`, `defaultTheme="system"`, `enableSystem`).
 
 ## Available Scripts
 
